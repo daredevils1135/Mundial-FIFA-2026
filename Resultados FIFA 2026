@@ -1,0 +1,374 @@
+import { useState, useEffect } from "react";
+
+const GROUPS = [
+  { id: "A", bg: "#1565C0", matches: [
+    { id: "A1", date: "11/Jun", t1: "México 🇲🇽", t2: "Sudáfrica 🇿🇦" },
+    { id: "A2", date: "11/Jun", t1: "Corea del Sur 🇰🇷", t2: "Chequia 🇨🇿" },
+    { id: "A3", date: "18/Jun", t1: "Chequia 🇨🇿", t2: "Sudáfrica 🇿🇦" },
+    { id: "A4", date: "18/Jun", t1: "México 🇲🇽", t2: "Corea del Sur 🇰🇷" },
+    { id: "A5", date: "24/Jun", t1: "Chequia 🇨🇿", t2: "México 🇲🇽" },
+    { id: "A6", date: "24/Jun", t1: "Sudáfrica 🇿🇦", t2: "Corea del Sur 🇰🇷" },
+  ]},
+  { id: "B", bg: "#C62828", matches: [
+    { id: "B1", date: "12/Jun", t1: "Canadá 🇨🇦", t2: "Bosnia y Herz. 🇧🇦" },
+    { id: "B2", date: "13/Jun", t1: "Catar 🇶🇦", t2: "Suiza 🇨🇭" },
+    { id: "B3", date: "18/Jun", t1: "Suiza 🇨🇭", t2: "Bosnia y Herz. 🇧🇦" },
+    { id: "B4", date: "18/Jun", t1: "Canadá 🇨🇦", t2: "Catar 🇶🇦" },
+    { id: "B5", date: "24/Jun", t1: "Suiza 🇨🇭", t2: "Canadá 🇨🇦" },
+    { id: "B6", date: "24/Jun", t1: "Bosnia y Herz. 🇧🇦", t2: "Catar 🇶🇦" },
+  ]},
+  { id: "C", bg: "#2E7D32", matches: [
+    { id: "C1", date: "13/Jun", t1: "Brasil 🇧🇷", t2: "Marruecos 🇲🇦" },
+    { id: "C2", date: "13/Jun", t1: "Haití 🇭🇹", t2: "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+    { id: "C3", date: "19/Jun", t1: "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿", t2: "Marruecos 🇲🇦" },
+    { id: "C4", date: "19/Jun", t1: "Brasil 🇧🇷", t2: "Haití 🇭🇹" },
+    { id: "C5", date: "24/Jun", t1: "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿", t2: "Brasil 🇧🇷" },
+    { id: "C6", date: "24/Jun", t1: "Marruecos 🇲🇦", t2: "Haití 🇭🇹" },
+  ]},
+  { id: "D", bg: "#6A1B9A", matches: [
+    { id: "D1", date: "12/Jun", t1: "EE.UU. 🇺🇸", t2: "Paraguay 🇵🇾" },
+    { id: "D2", date: "13/Jun", t1: "Australia 🇦🇺", t2: "Turquía 🇹🇷" },
+    { id: "D3", date: "19/Jun", t1: "EE.UU. 🇺🇸", t2: "Australia 🇦🇺" },
+    { id: "D4", date: "19/Jun", t1: "Turquía 🇹🇷", t2: "Paraguay 🇵🇾" },
+    { id: "D5", date: "25/Jun", t1: "Turquía 🇹🇷", t2: "EE.UU. 🇺🇸" },
+    { id: "D6", date: "25/Jun", t1: "Paraguay 🇵🇾", t2: "Australia 🇦🇺" },
+  ]},
+  { id: "E", bg: "#E65100", matches: [
+    { id: "E1", date: "14/Jun", t1: "Alemania 🇩🇪", t2: "Curazao 🇨🇼" },
+    { id: "E2", date: "14/Jun", t1: "C. de Marfil 🇨🇮", t2: "Ecuador 🇪🇨" },
+    { id: "E3", date: "20/Jun", t1: "Alemania 🇩🇪", t2: "C. de Marfil 🇨🇮" },
+    { id: "E4", date: "20/Jun", t1: "Ecuador 🇪🇨", t2: "Curazao 🇨🇼" },
+    { id: "E5", date: "25/Jun", t1: "Ecuador 🇪🇨", t2: "Alemania 🇩🇪" },
+    { id: "E6", date: "25/Jun", t1: "Curazao 🇨🇼", t2: "C. de Marfil 🇨🇮" },
+  ]},
+  { id: "F", bg: "#00695C", matches: [
+    { id: "F1", date: "14/Jun", t1: "Países Bajos 🇳🇱", t2: "Japón 🇯🇵" },
+    { id: "F2", date: "14/Jun", t1: "Suecia 🇸🇪", t2: "Túnez 🇹🇳" },
+    { id: "F3", date: "20/Jun", t1: "Países Bajos 🇳🇱", t2: "Suecia 🇸🇪" },
+    { id: "F4", date: "20/Jun", t1: "Túnez 🇹🇳", t2: "Japón 🇯🇵" },
+    { id: "F5", date: "25/Jun", t1: "Japón 🇯🇵", t2: "Suecia 🇸🇪" },
+    { id: "F6", date: "25/Jun", t1: "Túnez 🇹🇳", t2: "Países Bajos 🇳🇱" },
+  ]},
+  { id: "G", bg: "#AD1457", matches: [
+    { id: "G1", date: "15/Jun", t1: "Bélgica 🇧🇪", t2: "Egipto 🇪🇬" },
+    { id: "G2", date: "15/Jun", t1: "Irán 🇮🇷", t2: "Nueva Zelanda 🇳🇿" },
+    { id: "G3", date: "21/Jun", t1: "Bélgica 🇧🇪", t2: "Irán 🇮🇷" },
+    { id: "G4", date: "21/Jun", t1: "Nueva Zelanda 🇳🇿", t2: "Egipto 🇪🇬" },
+    { id: "G5", date: "26/Jun", t1: "Egipto 🇪🇬", t2: "Irán 🇮🇷" },
+    { id: "G6", date: "26/Jun", t1: "Nueva Zelanda 🇳🇿", t2: "Bélgica 🇧🇪" },
+  ]},
+  { id: "H", bg: "#0277BD", matches: [
+    { id: "H1", date: "15/Jun", t1: "España 🇪🇸", t2: "Cabo Verde 🇨🇻" },
+    { id: "H2", date: "15/Jun", t1: "Arabia Saudita 🇸🇦", t2: "Uruguay 🇺🇾" },
+    { id: "H3", date: "21/Jun", t1: "España 🇪🇸", t2: "Arabia Saudita 🇸🇦" },
+    { id: "H4", date: "21/Jun", t1: "Uruguay 🇺🇾", t2: "Cabo Verde 🇨🇻" },
+    { id: "H5", date: "26/Jun", t1: "Cabo Verde 🇨🇻", t2: "Arabia Saudita 🇸🇦" },
+    { id: "H6", date: "26/Jun", t1: "Uruguay 🇺🇾", t2: "España 🇪🇸" },
+  ]},
+  { id: "I", bg: "#37474F", matches: [
+    { id: "I1", date: "16/Jun", t1: "Francia 🇫🇷", t2: "Senegal 🇸🇳" },
+    { id: "I2", date: "16/Jun", t1: "Irak 🇮🇶", t2: "Noruega 🇳🇴" },
+    { id: "I3", date: "22/Jun", t1: "Francia 🇫🇷", t2: "Irak 🇮🇶" },
+    { id: "I4", date: "22/Jun", t1: "Noruega 🇳🇴", t2: "Senegal 🇸🇳" },
+    { id: "I5", date: "26/Jun", t1: "Noruega 🇳🇴", t2: "Francia 🇫🇷" },
+    { id: "I6", date: "26/Jun", t1: "Senegal 🇸🇳", t2: "Irak 🇮🇶" },
+  ]},
+  { id: "J", bg: "#4527A0", matches: [
+    { id: "J1", date: "16/Jun", t1: "Argentina 🇦🇷", t2: "Argelia 🇩🇿" },
+    { id: "J2", date: "16/Jun", t1: "Austria 🇦🇹", t2: "Jordania 🇯🇴" },
+    { id: "J3", date: "22/Jun", t1: "Argentina 🇦🇷", t2: "Austria 🇦🇹" },
+    { id: "J4", date: "22/Jun", t1: "Jordania 🇯🇴", t2: "Argelia 🇩🇿" },
+    { id: "J5", date: "27/Jun", t1: "Argelia 🇩🇿", t2: "Austria 🇦🇹" },
+    { id: "J6", date: "27/Jun", t1: "Jordania 🇯🇴", t2: "Argentina 🇦🇷" },
+  ]},
+  { id: "K", bg: "#BF360C", matches: [
+    { id: "K1", date: "17/Jun", t1: "Portugal 🇵🇹", t2: "R.D. Congo 🇨🇩" },
+    { id: "K2", date: "17/Jun", t1: "Uzbekistán 🇺🇿", t2: "Colombia 🇨🇴" },
+    { id: "K3", date: "23/Jun", t1: "Portugal 🇵🇹", t2: "Uzbekistán 🇺🇿" },
+    { id: "K4", date: "23/Jun", t1: "Colombia 🇨🇴", t2: "R.D. Congo 🇨🇩" },
+    { id: "K5", date: "27/Jun", t1: "Colombia 🇨🇴", t2: "Portugal 🇵🇹" },
+    { id: "K6", date: "27/Jun", t1: "R.D. Congo 🇨🇩", t2: "Uzbekistán 🇺🇿" },
+  ]},
+  { id: "L", bg: "#283593", matches: [
+    { id: "L1", date: "17/Jun", t1: "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", t2: "Croacia 🇭🇷" },
+    { id: "L2", date: "17/Jun", t1: "Ghana 🇬🇭", t2: "Panamá 🇵🇦" },
+    { id: "L3", date: "23/Jun", t1: "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", t2: "Ghana 🇬🇭" },
+    { id: "L4", date: "23/Jun", t1: "Panamá 🇵🇦", t2: "Croacia 🇭🇷" },
+    { id: "L5", date: "27/Jun", t1: "Panamá 🇵🇦", t2: "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+    { id: "L6", date: "27/Jun", t1: "Croacia 🇭🇷", t2: "Ghana 🇬🇭" },
+  ]},
+];
+
+const R32_DATES = ["28/Jun","29/Jun","29/Jun","29/Jun","30/Jun","30/Jun","30/Jun","1/Jul","1/Jul","1/Jul","2/Jul","2/Jul","2/Jul","3/Jul","3/Jul","3/Jul"];
+const R16_DATES = ["4/Jul","4/Jul","5/Jul","5/Jul","6/Jul","6/Jul","7/Jul","7/Jul"];
+
+const KNOCKOUT = [
+  { title: "Ronda de 32", icon: "⚡", color: "#1A237E",
+    matches: R32_DATES.map((d, i) => ({ id: `R32-${i+1}`, date: d }))
+  },
+  { title: "Octavos de Final", icon: "🎯", color: "#01579B",
+    matches: R16_DATES.map((d, i) => ({ id: `R16-${i+1}`, date: d }))
+  },
+  { title: "Cuartos de Final", icon: "⚔️", color: "#B71C1C",
+    matches: [
+      { id: "QF1", date: "9/Jul" }, { id: "QF2", date: "10/Jul" },
+      { id: "QF3", date: "11/Jul" }, { id: "QF4", date: "11/Jul" },
+    ]
+  },
+  { title: "Semifinales", icon: "🔥", color: "#6A1B9A",
+    matches: [{ id: "SF1", date: "14/Jul" }, { id: "SF2", date: "15/Jul" }]
+  },
+  { title: "3.° y 4.° Puesto", icon: "🥉", color: "#4E342E",
+    matches: [{ id: "BRZ", date: "18/Jul" }]
+  },
+  { title: "GRAN FINAL", icon: "🏆", color: "#212121",
+    matches: [{ id: "FIN", date: "19/Jul" }]
+  },
+];
+
+export default function App() {
+  const [scores, setScores] = useState({});
+  const [kTeams, setKTeams] = useState({});
+  const [tab, setTab] = useState("groups");
+  const [confirm, setConfirm] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const sr = await window.storage.get("wc26-s");
+        const tr = await window.storage.get("wc26-t");
+        if (sr) setScores(JSON.parse(sr.value));
+        if (tr) setKTeams(JSON.parse(tr.value));
+      } catch {}
+    })();
+  }, []);
+
+  const persistScores = (ns) => {
+    (async () => { try { await window.storage.set("wc26-s", JSON.stringify(ns)); } catch {} })();
+  };
+  const persistTeams = (nt) => {
+    (async () => { try { await window.storage.set("wc26-t", JSON.stringify(nt)); } catch {} })();
+  };
+
+  const updateScore = (id, side, val) => {
+    const clean = val.replace(/\D/g, "").slice(0, 2);
+    const ns = { ...scores, [`${id}-${side}`]: clean };
+    setScores(ns);
+    persistScores(ns);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1200);
+  };
+
+  const updateTeam = (id, side, val) => {
+    const nt = { ...kTeams, [`${id}-t${side}`]: val };
+    setKTeams(nt);
+    persistTeams(nt);
+  };
+
+  const handleClear = () => {
+    if (!confirm) { setConfirm(true); setTimeout(() => setConfirm(false), 3000); return; }
+    setScores({}); setKTeams({}); setConfirm(false);
+    (async () => {
+      try { await window.storage.set("wc26-s", "{}"); await window.storage.set("wc26-t", "{}"); } catch {}
+    })();
+  };
+
+  const ScoreBox = ({ id, side }) => {
+    const val = scores[`${id}-${side}`] ?? "";
+    return (
+      <input
+        type="text"
+        inputMode="numeric"
+        maxLength={2}
+        value={val}
+        onChange={e => updateScore(id, side, e.target.value)}
+        style={{
+          width: 30, height: 30, textAlign: "center", fontWeight: "bold",
+          fontSize: 15, border: `2px solid ${val !== "" ? "#f59e0b" : "#d1d5db"}`,
+          borderRadius: 7, background: val !== "" ? "#fef3c7" : "#fff",
+          outline: "none", padding: 0, cursor: "text", flexShrink: 0,
+          transition: "border-color 0.15s, background 0.15s",
+        }}
+      />
+    );
+  };
+
+  const GroupRow = ({ m, odd }) => (
+    <div style={{
+      background: odd ? "#f9fafb" : "#fff",
+      borderBottom: "1px solid #f3f4f6",
+      display: "flex", alignItems: "center", gap: 4, padding: "7px 8px",
+    }}>
+      <span style={{ fontSize: 10, color: "#9ca3af", fontFamily: "monospace", width: 40, flexShrink: 0 }}>
+        {m.date}
+      </span>
+      <span style={{
+        fontSize: 12, fontWeight: 500, flex: 1, textAlign: "right",
+        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, paddingRight: 2,
+      }}>{m.t1}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
+        <ScoreBox id={m.id} side={1} />
+        <span style={{ color: "#9ca3af", fontSize: 13, fontWeight: "bold", lineHeight: 1 }}>-</span>
+        <ScoreBox id={m.id} side={2} />
+      </div>
+      <span style={{
+        fontSize: 12, fontWeight: 500, flex: 1,
+        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, paddingLeft: 2,
+      }}>{m.t2}</span>
+    </div>
+  );
+
+  const KnockRow = ({ m, odd }) => {
+    const t1 = kTeams[`${m.id}-t1`] ?? "";
+    const t2 = kTeams[`${m.id}-t2`] ?? "";
+    const inputStyle = {
+      fontSize: 11, flex: 1, border: "none",
+      borderBottom: "1px dashed #d1d5db", outline: "none",
+      background: "transparent", color: "#374151", minWidth: 0, padding: "0 4px",
+    };
+    return (
+      <div style={{
+        background: odd ? "#f9fafb" : "#fff",
+        borderBottom: "1px solid #f3f4f6",
+        display: "flex", alignItems: "center", gap: 4, padding: "7px 8px",
+      }}>
+        <span style={{ fontSize: 10, color: "#9ca3af", fontFamily: "monospace", width: 40, flexShrink: 0 }}>
+          {m.date}
+        </span>
+        <input
+          placeholder="Selección..."
+          value={t1}
+          onChange={e => updateTeam(m.id, 1, e.target.value)}
+          style={{ ...inputStyle, textAlign: "right" }}
+        />
+        <div style={{ display: "flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
+          <ScoreBox id={m.id} side={1} />
+          <span style={{ color: "#9ca3af", fontSize: 13, fontWeight: "bold", lineHeight: 1 }}>-</span>
+          <ScoreBox id={m.id} side={2} />
+        </div>
+        <input
+          placeholder="Selección..."
+          value={t2}
+          onChange={e => updateTeam(m.id, 2, e.target.value)}
+          style={inputStyle}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#f3f4f6", fontFamily: "system-ui, -apple-system, sans-serif" }}>
+      {/* ── Header ── */}
+      <div style={{
+        background: "linear-gradient(135deg, #0d1b4b 0%, #8b0000 55%, #0d4b1e 100%)",
+        padding: "18px 16px 14px", textAlign: "center",
+      }}>
+        <div style={{ fontSize: 36, lineHeight: 1 }}>⚽</div>
+        <h1 style={{ color: "#fff", fontWeight: 900, fontSize: 20, margin: "6px 0 2px", letterSpacing: "0.04em" }}>
+          FIFA WORLD CUP 2026
+        </h1>
+        <p style={{ color: "rgba(255,255,255,0.75)", fontSize: 11, margin: "0 0 2px" }}>
+          🇺🇸 EE.UU. &nbsp;·&nbsp; 🇲🇽 México &nbsp;·&nbsp; 🇨🇦 Canadá
+        </p>
+        <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 10, margin: 0 }}>
+          11 Jun – 19 Jul &nbsp;·&nbsp; 104 partidos &nbsp;·&nbsp; 48 selecciones
+        </p>
+        {saved && (
+          <span style={{
+            display: "inline-block", marginTop: 6, fontSize: 10,
+            background: "rgba(255,255,255,0.15)", color: "#86efac",
+            borderRadius: 10, padding: "2px 10px",
+          }}>✓ Guardado</span>
+        )}
+      </div>
+
+      {/* ── Tabs ── */}
+      <div style={{ display: "flex", background: "#fff", borderBottom: "1px solid #e5e7eb" }}>
+        {[
+          { key: "groups", label: "⚽  Fase de Grupos" },
+          { key: "knockout", label: "🏆  Eliminatoria" },
+        ].map(({ key, label }) => {
+          const active = tab === key;
+          const activeColor = key === "groups" ? "#1d4ed8" : "#dc2626";
+          return (
+            <button key={key} onClick={() => setTab(key)} style={{
+              flex: 1, padding: "11px 0", fontSize: 13, fontWeight: active ? "bold" : "normal",
+              border: "none", background: "transparent", cursor: "pointer",
+              color: active ? activeColor : "#9ca3af",
+              borderBottom: active ? `2.5px solid ${activeColor}` : "2.5px solid transparent",
+            }}>{label}</button>
+          );
+        })}
+      </div>
+
+      {/* ── Content ── */}
+      <div style={{ padding: "12px", maxWidth: 640, margin: "0 auto" }}>
+
+        {tab === "groups" ? (
+          <>
+            <p style={{ fontSize: 11, color: "#9ca3af", textAlign: "center", margin: "0 0 12px" }}>
+              Toca las casillas y escribe el marcador de cada partido
+            </p>
+            {GROUPS.map(group => (
+              <div key={group.id} style={{
+                marginBottom: 12, borderRadius: 10, overflow: "hidden",
+                boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
+              }}>
+                <div style={{
+                  background: group.bg, padding: "8px 12px",
+                  display: "flex", alignItems: "center", justifyContent: "space-between",
+                }}>
+                  <span style={{ color: "#fff", fontWeight: 800, fontSize: 13, letterSpacing: "0.06em" }}>
+                    GRUPO {group.id}
+                  </span>
+                  <span style={{ color: "rgba(255,255,255,0.6)", fontSize: 10 }}>
+                    {group.matches.filter(m => scores[`${m.id}-1`] !== undefined && scores[`${m.id}-1`] !== "").length}/{group.matches.length} jugados
+                  </span>
+                </div>
+                {group.matches.map((m, i) => <GroupRow key={m.id} m={m} odd={i % 2 !== 0} />)}
+              </div>
+            ))}
+          </>
+        ) : (
+          <>
+            <p style={{ fontSize: 11, color: "#9ca3af", textAlign: "center", margin: "0 0 12px" }}>
+              Escribe los equipos clasificados y el marcador de cada partido
+            </p>
+            {KNOCKOUT.map(round => (
+              <div key={round.title} style={{
+                marginBottom: 12, borderRadius: 10, overflow: "hidden",
+                boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
+              }}>
+                <div style={{ background: round.color, padding: "8px 12px" }}>
+                  <span style={{ color: "#fff", fontWeight: 800, fontSize: 13 }}>
+                    {round.icon}  {round.title}
+                  </span>
+                </div>
+                {round.matches.map((m, i) => <KnockRow key={m.id} m={m} odd={i % 2 !== 0} />)}
+              </div>
+            ))}
+          </>
+        )}
+
+        {/* ── Footer ── */}
+        <div style={{ textAlign: "center", padding: "4px 0 20px" }}>
+          <button onClick={handleClear} style={{
+            fontSize: 11,
+            color: confirm ? "#dc2626" : "#9ca3af",
+            border: `1px solid ${confirm ? "#fca5a5" : "#e5e7eb"}`,
+            borderRadius: 20, padding: "5px 16px",
+            background: confirm ? "#fef2f2" : "transparent",
+            cursor: "pointer", fontWeight: confirm ? "bold" : "normal",
+            transition: "all 0.2s",
+          }}>
+            {confirm ? "⚠️  Confirmar: borrar todos los marcadores" : "🗑️  Borrar todos los marcadores"}
+          </button>
+          <p style={{ fontSize: 10, color: "#c9cdd4", marginTop: 8 }}>
+            Los marcadores se guardan automáticamente en tu dispositivo
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
